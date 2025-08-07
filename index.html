@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🔥 StreakSnipe 🔥</title>
+  
+  <link rel="icon" href="icon.png" type="image/png">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;300;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #0f2027; /* Night default */
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      text-align: center;
+      transition: background 10s ease-in-out;
+      position: relative;
+    }
+
+    body.night { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); }
+    body.dawn { background: linear-gradient(135deg, #ff7e5f, #feb47b, #c4a1ff); }
+    body.day { background: linear-gradient(135deg, #00c6ff, #0072ff); }
+    body.sunset { background: linear-gradient(135deg, #e45b4c, #fdc830, #f8a559); }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #celestial-body {
+      position: absolute;
+      font-size: 8em;
+      opacity: 0;
+      transition: transform 10s ease-in-out, opacity 10s ease-in-out;
+      top: 10%;
+    }
+
+    .moon {
+      left: 15%;
+      transform: translateY(-50px) rotate(0deg);
+      color: #f1f1f1;
+    }
+    .sun {
+      right: 15%;
+      transform: translateY(-50px) rotate(0deg);
+      color: #f9d423;
+      text-shadow: 0 0 20px #f9d423;
+    }
+
+    #login-container {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      max-width: 400px;
+      width: 90%;
+      box-sizing: border-box;
+      transition: transform 0.5s ease, opacity 0.5s ease;
+    }
+    
+    #app {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        max-width: 400px;
+        width: 90%;
+        box-sizing: border-box;
+        transition: transform 0.5s ease, opacity 0.5s ease;
+    }
+
+    h1 {
+      font-weight: 300;
+      font-size: 2.5em;
+      margin-bottom: 20px;
+    }
+
+    #flame {
+      font-size: 4em;
+      opacity: 0;
+      transform: scale(0.5);
+      animation: none;
+      filter: drop-shadow(0 0 10px #ff9800) drop-shadow(0 0 20px #ff5722);
+    }
+
+    .appear {
+      animation: flamePop 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+    }
+
+    @keyframes flamePop {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .streak-number {
+      font-family: 'Poppins', sans-serif;
+      font-size: 8em;
+      font-weight: 100;
+      position: relative;
+      background: -webkit-linear-gradient(#f9d423, #ff4e50);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 15px rgba(255, 78, 80, 0.5);
+      animation: none;
+    }
+
+    .fly-up {
+      animation: flyUp 0.5s forwards;
+    }
+
+    .fly-in {
+      animation: flyIn 0.5s forwards;
+    }
+
+    @keyframes flyUp {
+      to {
+        transform: translateY(-100px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes flyIn {
+      from {
+        transform: translateY(100px) scale(0.8);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .streak-number-reset {
+      animation: streakReset 0.5s forwards;
+    }
+
+    @keyframes streakReset {
+      from {
+        transform: scale(1);
+        opacity: 1;
+      }
+      to {
+        transform: scale(0.5);
+        opacity: 0;
+      }
+    }
+
+    button {
+      background: linear-gradient(45deg, #ff4e50, #f9d423);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      margin: 10px;
+      font-size: 1.1em;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(255, 78, 80, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 300;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 78, 80, 0.6);
+    }
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      font-size: 1em;
+      border-radius: 50px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+      text-align: center;
+      margin-bottom: 20px;
+      transition: background-color 0.3s;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 300;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    input:focus {
+      outline: none;
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    #message {
+      margin-top: 20px;
+      color: #f9d423;
+      font-size: 1.1em;
+      font-weight: 300;
+      height: 30px;
+      text-shadow: 0 0 5px rgba(249, 212, 35, 0.5);
+      transition: color 0.5s ease;
+    }
+    
+    #message.achievement {
+        color: #00c6ff;
+        text-shadow: 0 0 10px #00c6ff, 0 0 20px #00c6ff;
+        animation: achievementPop 0.8s ease forwards;
+    }
+
+    @keyframes achievementPop {
+        0% { transform: scale(0.8); opacity: 0; }
+        50% { transform: scale(1.2); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .password-prompt {
+        margin-top: 20px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        animation: fadeIn 0.5s forwards;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 10px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 5px;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #ff4e50, #f9d423);
+      transition: width 1s ease-out;
+      border-radius: 5px;
+    }
+
+    #logout-btn {
+        background: none;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: rgba(255, 255, 255, 0.7);
+        padding: 8px 16px;
+        font-size: 0.9em;
+        margin-top: 20px;
+        transition: color 0.2s, border-color 0.2s;
+        box-shadow: none;
+    }
+    
+    #logout-btn:hover {
+        color: #fff;
+        border-color: #fff;
+        transform: none;
+    }
+
+    .nickname-display {
+      font-size: 1.5em;
+      font-weight: 300;
+      margin-bottom: 10px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body class="night">
+
+  <div id="login-container">
+    <h1>StreakSnipe</h1>
+    <div id="auth-choice">
+        <button onclick="showLogin()">Log In</button>
+        <button onclick="showRegister()">Register</button>
+        <button onclick="showGuestLogin()">Continue as Guest</button>
+    </div>
+    
+    <div id="login-form" class="hidden">
+        <p>Log in to your account</p>
+        <input id="login-nick" type="text" placeholder="Nickname" />
+        <input id="login-pass" type="password" placeholder="Password" />
+        <button onclick="loginUser()">Log In</button>
+        <button onclick="showAuthChoice()">Back</button>
+    </div>
+
+    <div id="register-form" class="hidden">
+        <p>Create an account</p>
+        <input id="reg-nick" type="text" placeholder="Nickname" />
+        <input id="reg-pass" type="password" placeholder="Password" />
+        <button onclick="registerUser()">Register</button>
+        <button onclick="showAuthChoice()">Back</button>
+    </div>
+
+    <div id="guest-form" class="hidden">
+        <p>Continue as Guest</p>
+        <input id="guest-nick" type="text" placeholder="Nickname" />
+        <button onclick="loginGuest()">Continue</button>
+        <button onclick="showAuthChoice()">Back</button>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div id="celestial-body" class="moon">🌙</div>
+    <div class="nickname-display" id="user-nickname"></div>
+    <div id="flame">🔥</div>
+    <div id="streak" class="streak-number">0</div>
+    <div id="message"></div>
+    <div class="progress-bar-container">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+    <button id="logout-btn" onclick="confirmLogout()">Log Out</button>
+  </div>
+
+  <script>
+    let user = null;
+    let streak = 0;
+    let lastDate = null;
+    let isGuest = true;
+    let interval = null;
+    const progressInterval = 1000;
+    const achievements = {
+        3: "🥉 You've reached a 3-day streak! Awesome!",
+        5: "🎉 5 days in a row! Keep it up!",
+        10: "🌟 Ten! You're a champion!",
+        30: "🏆 A whole month! Amazing!",
+        50: "👑 50 days! You're a true god!",
+    };
+
+    function showAuthChoice() {
+      document.querySelectorAll('#login-container > div').forEach(div => div.classList.add('hidden'));
+      document.getElementById('auth-choice').classList.remove('hidden');
+    }
+
+    function showLogin() {
+      showAuthChoice();
+      document.getElementById('login-form').classList.remove('hidden');
+    }
+
+    function showRegister() {
+      showAuthChoice();
+      document.getElementById('register-form').classList.remove('hidden');
+    }
+
+    function showGuestLogin() {
+      showAuthChoice();
+      document.getElementById('guest-form').classList.remove('hidden');
+    }
+
+    function loginUser() {
+        const nick = document.getElementById('login-nick').value.trim();
+        const pass = document.getElementById('login-pass').value.trim();
+        if (!nick || !pass) return alert('Please fill in all fields!');
+        
+        const storedUsers = JSON.parse(localStorage.getItem('StreakSnipeUsers') || '{}');
+        const userData = storedUsers[nick];
+
+        if (userData && userData.password === pass) {
+            user = nick;
+            isGuest = false;
+            initApp();
+        } else {
+            alert('Invalid nickname or password!');
+        }
+    }
+
+    function registerUser() {
+        const nick = document.getElementById('reg-nick').value.trim();
+        const pass = document.getElementById('reg-pass').value.trim();
+        if (!nick || !pass) return alert('Please fill in all fields!');
+
+        const storedUsers = JSON.parse(localStorage.getItem('StreakSnipeUsers') || '{}');
+        if (storedUsers[nick]) {
+            alert('This nickname is already taken!');
+            return;
+        }
+
+        storedUsers[nick] = { password: pass, streak: 0, lastDate: null };
+        localStorage.setItem('StreakSnipeUsers', JSON.stringify(storedUsers));
+        alert('Account created! Please log in now.');
+        showLogin();
+    }
+
+    function loginGuest() {
+        const nick = document.getElementById('guest-nick').value.trim();
+        if (!nick) return alert('Please enter a nickname!');
+        user = nick;
+        isGuest = true;
+        initApp();
+    }
+    
+    function initApp() {
+        document.getElementById('user-nickname').textContent = user;
+        document.getElementById('login-container').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        loadStreak();
+        startTracking();
+    }
+
+    function confirmLogout() {
+      if (confirm("Are you sure you want to log out?")) {
+        logout();
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('StreakSnipeCurrentUser');
+      location.reload();
+    }
+
+    function loadStreak() {
+      const storedUsers = JSON.parse(localStorage.getItem('StreakSnipeUsers') || '{}');
+      const guestData = JSON.parse(localStorage.getItem('StreakSnipeGuest') || '{}');
+
+      if (!isGuest && storedUsers[user]) {
+          streak = storedUsers[user].streak || 0;
+          lastDate = storedUsers[user].lastDate || null;
+      } else if (isGuest && guestData[user]) {
+          streak = guestData[user].streak || 0;
+          lastDate = guestData[user].lastDate || null;
+      } else {
+          streak = 0;
+          lastDate = null;
+      }
+      
+      localStorage.setItem('StreakSnipeCurrentUser', user);
+      updateStreakVisual(streak);
+      updateBackground(streak);
+      saveStreak();
+    }
+
+    function saveStreak() {
+      if (!user) return;
+      
+      if (isGuest) {
+          let guestData = JSON.parse(localStorage.getItem('StreakSnipeGuest') || '{}');
+          guestData[user] = { streak, lastDate };
+          localStorage.setItem('StreakSnipeGuest', JSON.stringify(guestData));
+      } else {
+          let storedUsers = JSON.parse(localStorage.getItem('StreakSnipeUsers') || '{}');
+          storedUsers[user].streak = streak;
+          storedUsers[user].lastDate = lastDate;
+          localStorage.setItem('StreakSnipeUsers', JSON.stringify(storedUsers));
+      }
+    }
+
+    function updateBackground(currentStreak) {
+        const body = document.body;
+        const celestialBody = document.getElementById('celestial-body');
+        body.classList.remove('night', 'dawn', 'day', 'sunset');
+        
+        let cycleStreak = currentStreak % 10;
+        if (currentStreak === 0) {
+            cycleStreak = 0;
+        } else if (cycleStreak === 0) {
+            cycleStreak = 10;
+        }
+
+        if (cycleStreak >= 1 && cycleStreak <= 2) {
+            body.classList.add('night');
+            celestialBody.textContent = '🌙';
+            celestialBody.style.opacity = 1;
+            celestialBody.style.transform = 'translateY(0px) rotate(0deg)';
+        } else if (cycleStreak >= 3 && cycleStreak <= 4) {
+            body.classList.add('dawn');
+            celestialBody.textContent = '☀️';
+            celestialBody.style.opacity = 0.5;
+            celestialBody.style.transform = 'translateY(-50px) rotate(30deg)';
+        } else if (cycleStreak >= 5 && cycleStreak <= 7) {
+            body.classList.add('day');
+            celestialBody.textContent = '☀️';
+            celestialBody.style.opacity = 1;
+            celestialBody.style.transform = 'translateY(0px) rotate(90deg)';
+        } else if (cycleStreak >= 8 && cycleStreak <= 10) {
+            body.classList.add('sunset');
+            celestialBody.textContent = '☀️';
+            celestialBody.style.opacity = 0.5;
+            celestialBody.style.transform = 'translateY(-50px) rotate(150deg)';
+        } else {
+            body.classList.add('night');
+            celestialBody.textContent = '🌙';
+            celestialBody.style.opacity = 1;
+            celestialBody.style.transform = 'translateY(0px) rotate(0deg)';
+        }
+    }
+
+    function checkGuestPrompt() {
+        if (isGuest && streak > 0 && streak % 3 === 0) {
+            const messageContainer = document.getElementById('message');
+            messageContainer.innerHTML = `
+                <div class="password-prompt">
+                    <p>Want to save your progress? Create a password for your account!</p>
+                    <input id="guest-password-input" type="password" placeholder="Create a password" />
+                    <button onclick="registerGuestAccount()">Save</button>
+                    <button onclick="document.querySelector('.password-prompt').remove()">Later</button>
+                </div>
+            `;
+        }
+    }
+
+    function registerGuestAccount() {
+        const pass = document.getElementById('guest-password-input').value.trim();
+        if (!pass) return alert('Password cannot be empty!');
+
+        const storedUsers = JSON.parse(localStorage.getItem('StreakSnipeUsers') || '{}');
+        if (storedUsers[user]) {
+            alert('This nickname is already taken!');
+            return;
+        }
+        
+        storedUsers[user] = { password: pass, streak: streak, lastDate: lastDate };
+        localStorage.setItem('StreakSnipeUsers', JSON.stringify(storedUsers));
+        
+        let guestData = JSON.parse(localStorage.getItem('StreakSnipeGuest') || '{}');
+        delete guestData[user];
+        localStorage.setItem('StreakSnipeGuest', JSON.stringify(guestData));
+        
+        isGuest = false;
+        alert('Account successfully saved! You can now log in with a password.');
+        document.querySelector('.password-prompt').remove();
+    }
+
+    function checkAchievements(currentStreak) {
+        const messageElem = document.getElementById('message');
+        if (achievements[currentStreak]) {
+            messageElem.textContent = achievements[currentStreak];
+            messageElem.classList.add('achievement');
+            setTimeout(() => {
+                messageElem.classList.remove('achievement');
+            }, 1500);
+        }
+    }
+
+    function updateStreak() {
+      const now = new Date();
+      const last = lastDate ? new Date(lastDate) : null;
+      
+      if (!last) {
+        giveStreak(now);
+        return;
+      }
+
+      const diff = now - last;
+      const msIn24Hours = 1000 * 60 * 60 * 24;
+      const isTestUser = user === 'Test';
+      
+      if (isTestUser && diff >= 10000) { // 10 seconds for testing
+          giveStreak(now);
+          return;
+      }
+      
+      if (!isTestUser && diff >= msIn24Hours) {
+        streak = 0;
+        lastDate = now.toISOString();
+        document.getElementById('message').textContent = `😢 You missed a day. Streak reset! Last login was on ${new Date(last).toLocaleString()}.`;
+        updateStreakVisual(streak);
+        updateBackground(streak);
+        saveStreak();
+      }
+    }
+
+    function giveStreak(date) {
+      streak++;
+      lastDate = date.toISOString();
+      document.getElementById('message').textContent = `🔥 New streak: ${streak} days!`;
+      triggerAnimation(streak);
+      checkAchievements(streak);
+      updateBackground(streak);
+      saveStreak();
+      checkGuestPrompt();
+    }
+
+    function triggerAnimation(newStreak) {
+      const flame = document.getElementById('flame');
+      const streakElem = document.getElementById('streak');
+
+      flame.classList.remove('appear');
+      void flame.offsetWidth;
+      flame.classList.add('appear');
+
+      streakElem.classList.add('streak-number-reset');
+
+      setTimeout(() => {
+        streakElem.textContent = newStreak;
+        streakElem.classList.remove('streak-number-reset', 'fly-up');
+        streakElem.classList.add('fly-in');
+      }, 500);
+    }
+
+    function updateStreakVisual(num) {
+      const streakElem = document.getElementById('streak');
+      streakElem.textContent = num;
+    }
+    
+    function updateProgressBar() {
+        if (!lastDate) return;
+        const now = new Date();
+        const last = new Date(lastDate);
+        const msIn24Hours = 1000 * 60 * 60 * 24;
+        
+        const timePassed = now - last;
+        let progress = (timePassed / msIn24Hours) * 100;
+
+        if (progress > 100) {
+            progress = 100;
+        }
+        
+        document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function startTracking() {
+      updateStreak();
+      updateProgressBar();
+      interval = setInterval(() => {
+          updateStreak();
+          updateProgressBar();
+      }, 5000);
+    }
+
+    window.onload = () => {
+      const currentUser = localStorage.getItem('StreakSnipeCurrentUser');
+      if (currentUser) {
+          const storedUsers = JSON.parse(localStorage.getItem('StreakSnipeUsers') || '{}');
+          const guestData = JSON.parse(localStorage.getItem('StreakSnipeGuest') || '{}');
+          if (storedUsers[currentUser]) {
+              user = currentUser;
+              isGuest = false;
+              initApp();
+          } else if (guestData[currentUser]) {
+              user = currentUser;
+              isGuest = true;
+              initApp();
+          }
+      } else {
+        showAuthChoice();
+      }
+    };
+  </script>
+</body>
+</html>
+
